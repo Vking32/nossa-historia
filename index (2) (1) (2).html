@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zuzia & Gabriel | Daily Language</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #00f2ff; --pink: #ff007a; --bg-deep: #020205; --glass: rgba(10, 10, 25, 0.85); }
+        .era-gold { --accent: #d4af37; --pink: #aa8418; --bg-deep: #0a0904; }
+        body { background: var(--bg-deep); color: white; font-family: 'Plus Jakarta Sans', sans-serif; transition: 2s; overflow-x: hidden; }
+        .font-love { font-family: 'Dancing Script', cursive; }
+        .glass { background: var(--glass); backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.1); border-radius: 32px; }
+        .glass-card { background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; }
+        
+        #login-screen { position: fixed; inset: 0; z-index: 9999; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .pin-dot { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); transition: 0.3s; }
+        .pin-dot.active { background: var(--accent); box-shadow: 0 0 15px var(--accent); }
+        
+        .br-land { fill: var(--accent); opacity: 0.4; filter: drop-shadow(0 0 5px var(--accent)); cursor: pointer; }
+        .pl-land { fill: var(--pink); opacity: 0.4; filter: drop-shadow(0 0 5px var(--pink)); cursor: pointer; }
+        .pulse-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; pointer-events: none; }
+
+        .era-badge { padding: 4px 12px; border-radius: 100px; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; border: 1px solid var(--accent); color: var(--accent); }
+        .era-tooltip { position: absolute; left: 0; top: 130%; width: 220px; background: rgba(0,0,0,0.9); border: 1px solid var(--accent); padding: 12px; border-radius: 12px; font-size: 11px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 100; backdrop-filter: blur(10px); color: #ccc; }
+        .era-container:hover .era-tooltip { opacity: 1; transform: translateY(5px); }
+
+        .word-card { border-left: 4px solid var(--accent); background: rgba(255,255,255,0.03); padding: 15px; border-radius: 16px; margin-bottom: 15px; }
+
+        #main-content { display: none; opacity: 0; }
+        canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+        input#hidden-input { position: absolute; opacity: 0; width: 0; height: 0; }
+    </style>
+</head>
+<body id="body-tag">
+    <canvas id="starfield"></canvas>
+
+    <div id="login-screen" onclick="document.getElementById('hidden-input').focus()">
+        <div class="mb-12"><i data-lucide="shield" class="w-16 h-16 text-cyan-400"></i></div>
+        <div class="flex gap-8 mb-10">
+            <div class="pin-dot" id="dot-0"></div><div class="pin-dot" id="dot-1"></div>
+            <div class="pin-dot" id="dot-2"></div><div class="pin-dot" id="dot-3"></div>
+            <input type="number" id="hidden-input" maxlength="4" autofocus>
+        </div>
+        <p class="text-[9px] text-zinc-600 tracking-[0.5em] uppercase">Private Access</p>
+    </div>
+
+    <div id="main-content" class="min-h-screen pb-20">
+        <header class="max-w-7xl mx-auto p-8 flex justify-between items-center">
+            <div class="flex items-center gap-5">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Zuzia" class="w-14 h-14 rounded-full border-2 border-accent">
+                <div>
+                    <h1 class="font-love text-4xl text-white">Zuzia & Gabriel</h1>
+                    <div class="era-container mt-1">
+                        <div id="legacy-badge" class="era-badge">Era Neon</div>
+                        <div id="era-desc" class="era-tooltip">...</div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="System.toggleLang()" class="glass px-6 py-2 text-[10px] font-bold uppercase tracking-widest"><span id="lang-btn">PL</span></button>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-12">
+            <aside class="space-y-8">
+                <div class="glass p-8 relative overflow-hidden">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-accent mb-6" data-i18n="map-title">Love Pulse Map</p>
+                    <svg viewBox="0 0 800 400" class="w-full h-auto">
+                        <path fill="rgba(255,255,255,0.02)" d="M150,100 L650,100 L650,300 L150,300 Z" />
+                        <g onclick="System.sendPulse('br')">
+                            <path class="br-land" d="M230,230 Q260,230 270,270 Q240,300 220,280 Z" />
+                            <circle id="pulse-br" class="pulse-ring" cx="245" cy="255" r="5" />
+                        </g>
+                        <g onclick="System.sendPulse('pl')">
+                            <path class="pl-land" d="M470,140 L490,140 L490,160 L470,160 Z" />
+                            <circle id="pulse-pl" class="pulse-ring" cx="480" cy="150" r="5" style="stroke: var(--pink);" />
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="glass p-6">
+                    <div class="flex justify-around mb-4 text-center">
+                        <div><p class="text-[8px] text-zinc-500 uppercase">BRA</p><p id="br-time" class="text-lg font-light">00:00</p></div>
+                        <div><p class="text-[8px] text-zinc-500 uppercase text-accent">POL</p><p id="pl-time" class="text-lg font-light text-accent">00:00</p></div>
+                    </div>
+                    <div class="text-center pt-4 border-t border-white/5">
+                        <span class="text-xl font-bold tracking-tighter">9.860 km</span>
+                        <p class="text-[8px] text-zinc-600 uppercase tracking-widest" data-i18n="dist-msg">Distância Física</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="glass p-5 border-l-4 border-pink-500">
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-pink-500 mb-3">B-Day Zuzia (16/01)</p>
+                        <div class="flex justify-between gap-1 text-center">
+                            <div class="bg-white/5 p-2 rounded-lg flex-1"><div class="text-lg font-bold" id="z-d">00</div><div class="text-[7px] uppercase opacity-40">Dias</div></div>
+                            <div class="bg-white/5 p-2 rounded-lg flex-1"><div class="text-lg font-bold" id="z-h">00</div><div class="text-[7px] uppercase opacity-40">Hrs</div></div>
+                            <div class="bg-white/5 p-2 rounded-lg flex-1"><div class="text-lg font-bold" id="z-m">00</div><div class="text-[7px] uppercase opacity-40">Min</div></div>
+                        </div>
+                    </div>
+                    <div class="glass p-5 border-l-4 border-cyan-500">
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-cyan-400 mb-3">B-Day Gabriel (26/01)</p>
+                        <div class="flex justify-between gap-1 text-center">
+                            <div class="bg-white/5 p-2 rounded-lg flex-1"><div class="text-lg font-bold" id="g-d">00</div><div class="text-[7px] uppercase opacity-40">Dias</div></div>
+                            <div class="bg-white/5 p-2 rounded-lg flex-1"><div class="text-lg font-bold" id="g-h">00</div><div class="text-[7px] uppercase opacity-40">Hrs</div></div>
+                            <div class="bg-white/5 p-2 rounded-lg flex-1"><div class="text-lg font-bold" id="g-m">00</div><div class="text-[7px] uppercase opacity-40">Min</div></div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="space-y-8">
+                <div class="glass p-8">
+                    <h2 class="text-xl font-bold uppercase tracking-widest text-accent mb-6" data-i18n="word-title">Lição de Hoje para Zuzia</h2>
+                    <div id="daily-words-container">
+                        </div>
+                    <p class="text-[10px] text-zinc-500 text-center uppercase tracking-widest mt-4">Novas palavras em 24h</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass-card p-10 text-center"><p class="text-[10px] uppercase tracking-widest text-zinc-500 mb-4" data-i18n="label-meet">Conexão</p><span id="count-meet" class="text-7xl font-bold text-accent">0</span></div>
+                    <div class="glass-card p-10 text-center"><p class="text-[10px] uppercase tracking-widest text-zinc-500 mb-4" data-i18n="label-love">Namoro</p><span id="count-love" class="text-7xl font-bold text-pink-500">0</span></div>
+                </div>
+
+                <div class="glass p-10">
+                    <h2 class="text-2xl font-love text-accent mb-8" data-i18n="promises-title">O Nosso Futuro</h2>
+                    <div id="promises-list" class="space-y-4"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const PIN = "2616";
+        const input = document.getElementById('hidden-input');
+        const dots = [document.getElementById('dot-0'), document.getElementById('dot-1'), document.getElementById('dot-2'), document.getElementById('dot-3')];
+
+        input.addEventListener('input', (e) => {
+            const val = e.target.value;
+            dots.forEach((dot, i) => i < val.length ? dot.classList.add('active') : dot.classList.remove('active'));
+            if (val.length === 4 && val === PIN) {
+                gsap.to("#login-screen", { y: -window.innerHeight, duration: 1, ease: "power4.inOut", onComplete: () => {
+                    document.getElementById("login-screen").style.display = "none";
+                    document.getElementById("main-content").style.display = "block";
+                    gsap.to("#main-content", { opacity: 1, duration: 1 });
+                }});
+            }
+        });
+
+        const System = {
+            lang: 'pt',
+            dates: { meet: new Date('2025-08-11'), love: new Date('2025-09-26'), zuzia: {m: 0, d: 16}, gabriel: {m: 0, d: 26} },
+            // Lista expandível até 100
+            allWords: [
+                { pt: "Saudade", pl: "Tęsknota", desc: "Uczucie braku kogoś bliskiego." },
+                { pt: "Cafuné", pl: "Gładzenie po głowie", desc: "Przesuwanie palcami we włosach ukochanej osoby." },
+                { pt: "Xodó", pl: "Kochanie / Skarb", desc: "Ktoś wyjątkowy dla nas." },
+                { pt: "Aconchego", pl: "Ciepło / Uścisk", desc: "Uczucie bezpieczeństwa w czyichś ramionach." },
+                { pt: "Chamego", pl: "Czułość", desc: "Bliskość i czuły gest." },
+                { pt: "Beijinho", pl: "Buziaki", desc: "Mały, czuły pocałunek." },
+                { pt: "Mimo", pl: "Rozpieszczanie", desc: "Mały gest miłości lub prezent." },
+                { pt: "Querida", pl: "Kochanie", desc: "Czuły sposób zwracania się do Ciebie." },
+                { pt: "Coração", pl: "Serce", desc: "Miejsce, w którym mieszkasz." },
+                { pt: "Sempre", pl: "Zawsze", desc: "Czas, który chcę spędzić z Tobą." }
+            ],
+            dict: {
+                pt: { 'map-title': 'Mapa de Pulsos', 'word-title': 'Palavras de Hoje', 'dist-msg': 'Distância Física', 'label-meet': 'Conexão', 'label-love': 'Namoro', 'promises-title': 'O Nosso Futuro', 'lang-btn': 'PL' },
+                pl: { 'map-title': 'Mapa Pulsów', 'word-title': 'Słowa na dziś', 'dist-msg': 'Odległość Fizyczna', 'label-meet': 'Połączenie', 'label-love': 'Związek', 'promises-title': 'Nasza Przyszłość', 'lang-btn': 'PT' }
+            },
+
+            init() {
+                this.checkLegacy();
+                setInterval(() => this.update(), 1000);
+                this.renderP(); this.stars(); this.updateLang();
+                this.renderDailyWords();
+                lucide.createIcons();
+            },
+
+            renderDailyWords() {
+                // Lógica para pegar 2 palavras baseadas no dia do ano
+                const now = new Date();
+                const start = new Date(now.getFullYear(), 0, 0);
+                const diff = now - start;
+                const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+                
+                const index1 = (dayOfYear * 2) % this.allWords.length;
+                const index2 = (dayOfYear * 2 + 1) % this.allWords.length;
+                
+                const w1 = this.allWords[index1];
+                const w2 = this.allWords[index2];
+
+                document.getElementById('daily-words-container').innerHTML = `
+                    <div class="word-card">
+                        <h3 class="text-2xl font-bold text-white">${w1.pt}</h3>
+                        <p class="text-pink-500 font-bold text-sm mb-1">${w1.pl}</p>
+                        <p class="text-zinc-400 text-xs italic">"${w1.desc}"</p>
+                    </div>
+                    <div class="word-card" style="border-left-color: var(--pink)">
+                        <h3 class="text-2xl font-bold text-white">${w2.pt}</h3>
+                        <p class="text-accent font-bold text-sm mb-1">${w2.pl}</p>
+                        <p class="text-zinc-400 text-xs italic">"${w2.desc}"</p>
+                    </div>
+                `;
+            },
+
+            sendPulse(country) {
+                const ring = document.getElementById(`pulse-${country}`);
+                gsap.fromTo(ring, { attr: { r: 5 }, opacity: 1 }, { attr: { r: 60 }, opacity: 0, duration: 1.2 });
+            },
+
+            checkLegacy() {
+                const now = new Date();
+                const diffMonths = (now.getFullYear() - this.dates.love.getFullYear()) * 12 + (now.getMonth() - this.dates.love.getMonth());
+                const badge = document.getElementById('legacy-badge');
+                const desc = document.getElementById('era-desc');
+                if (diffMonths >= 24) { document.getElementById('body-tag').classList.add('era-gold'); badge.innerText = "Era de Ouro"; }
+                else if (diffMonths >= 12) { document.documentElement.style.setProperty('--accent', '#c0c0c0'); badge.innerText = "Era de Prata"; }
+                else if (diffMonths >= 6) { document.documentElement.style.setProperty('--accent', '#cd7f32'); badge.innerText = "Era de Bronze"; }
+                else { badge.innerText = "Era Neon"; }
+            },
+
+            update() {
+                const now = new Date();
+                document.getElementById('br-time').innerText = now.toLocaleTimeString('pt-BR', {timeZone: 'America/Sao_Paulo'});
+                document.getElementById('pl-time').innerText = now.toLocaleTimeString('pl-PL', {timeZone: 'Europe/Warsaw'});
+                document.getElementById('count-meet').innerText = Math.floor((now - this.dates.meet)/86400000);
+                document.getElementById('count-love').innerText = Math.floor((now - this.dates.love)/86400000);
+                
+                const z = this.getCountdown(this.dates.zuzia.m, this.dates.zuzia.d);
+                document.getElementById('z-d').innerText = z.d; document.getElementById('z-h').innerText = z.h; document.getElementById('z-m').innerText = z.m;
+                const g = this.getCountdown(this.dates.gabriel.m, this.dates.gabriel.d);
+                document.getElementById('g-d').innerText = g.d; document.getElementById('g-h').innerText = g.h; document.getElementById('g-m').innerText = g.m;
+            },
+
+            getCountdown(m, d) {
+                const now = new Date(); let t = new Date(now.getFullYear(), m, d);
+                if (now > t) t = new Date(now.getFullYear()+1, m, d);
+                const diff = t - now;
+                return { d: Math.floor(diff/86400000), h: Math.floor((diff%86400000)/3600000), m: Math.floor((diff%3600000)/60000) };
+            },
+
+            renderP() {
+                const ps = JSON.parse(localStorage.getItem('z_g_leg')) || [{t: "Viver juntos", c: false}];
+                document.getElementById('promises-list').innerHTML = ps.map((p, i) => `
+                    <div class="flex items-center justify-between p-5 glass-card mb-2">
+                        <span class="${p.c ? 'line-through opacity-50' : ''}">${p.t}</span>
+                    </div>
+                `).join('');
+            },
+
+            toggleLang() { this.lang = this.lang === 'pt' ? 'pl' : 'pt'; this.updateLang(); },
+            updateLang() { 
+                const d = this.dict[this.lang];
+                document.querySelectorAll('[data-i18n]').forEach(el => el.innerText = d[el.dataset.i18n]);
+                document.getElementById('lang-btn').innerText = this.lang === 'pt' ? 'PL' : 'PT';
+            },
+            stars() {
+                const c = document.getElementById('starfield'); const ctx = c.getContext('2d');
+                c.width = window.innerWidth; c.height = window.innerHeight;
+                const s = Array(150).fill().map(() => ({x:Math.random()*c.width, y:Math.random()*c.height, r:Math.random()*1, o:Math.random()}));
+                function draw() { ctx.clearRect(0,0,c.width,c.height); s.forEach(i => { ctx.fillStyle=`rgba(255,255,255,${i.o})`; ctx.beginPath(); ctx.arc(i.x, i.y, i.r, 0, Math.PI*2); ctx.fill(); i.y+=0.05; if(i.y>c.height) i.y=0; }); requestAnimationFrame(draw); } draw();
+            }
+        };
+        System.init();
+    </script>
+</body>
+</html>
